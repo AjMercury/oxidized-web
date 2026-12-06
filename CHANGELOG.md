@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.25.6] - 2026-12-06
+
+### Fixed
+- Display RouterOS versions from the software metadata in saved backups, including exports with the generated header removed.
+- Normalize the optional standalone GPS clock default in the local RouterOS audit model so it does not create repeated Git revisions.
+- Keep dashboard table columns readable and use one search field per table on the dashboard and configuration history.
+
 ## [0.25.5] - 2026-12-06
 
 ### Added

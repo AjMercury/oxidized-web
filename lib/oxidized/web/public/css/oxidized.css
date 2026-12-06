@@ -3988,7 +3988,6 @@ body {
 }
 
 /* Keep table actions legible and separated at every inventory width. */
-#nodesTable .actions-cell,
 #managedDevices .actions-cell {
   min-width: 280px;
   white-space: normal;
@@ -4751,76 +4750,38 @@ body {
   }
 }
 
-/* Keep the overview inventory inside the viewport and its actions icon-only. */
+/* Allocate table columns from their content so sorting controls and labels fit. */
 .dashboard-table-responsive,
 .dashboard-table-responsive .dt-container {
   width: 100%;
   min-width: 0;
-  overflow-x: hidden;
+}
+.dashboard-table-responsive {
+  overflow-x: auto;
 }
 #nodesTable {
   width: 100%;
   min-width: 0;
-  table-layout: fixed;
 }
-#nodesTable th,
-#nodesTable td {
-  min-width: 0;
+#nodesTable thead th {
+  white-space: normal;
+}
+#nodesTable .device-cell {
   overflow-wrap: anywhere;
 }
-#nodesTable th:nth-child(1),
-#nodesTable td:nth-child(1) {
-  width: 13%;
+#nodesTable .inventory-address,
+#nodesTable .inventory-software,
+#nodesTable .vendor-cell {
+  white-space: nowrap;
 }
-#nodesTable th:nth-child(2),
-#nodesTable td:nth-child(2) {
-  width: 9%;
-}
-#nodesTable th:nth-child(3),
-#nodesTable td:nth-child(3) {
-  width: 7%;
-}
-#nodesTable th:nth-child(4),
-#nodesTable td:nth-child(4) {
-  width: 10%;
-}
-#nodesTable th:nth-child(5),
-#nodesTable td:nth-child(5) {
-  width: 7%;
-}
-#nodesTable th:nth-child(6),
-#nodesTable td:nth-child(6) {
-  width: 5%;
-}
-#nodesTable th:nth-child(7),
-#nodesTable td:nth-child(7) {
-  width: 6%;
-}
-#nodesTable th:nth-child(8),
-#nodesTable td:nth-child(8) {
-  width: 8%;
-}
-#nodesTable th:nth-child(9),
-#nodesTable td:nth-child(9) {
-  width: 9%;
-}
-#nodesTable th:nth-child(10),
-#nodesTable td:nth-child(10) {
-  width: 7%;
-}
-#nodesTable th:nth-child(11),
-#nodesTable td:nth-child(11) {
-  width: 19%;
-}
-#nodesTable td.time.text-nowrap {
+#nodesTable td.time {
+  min-width: 102px;
   font-size: 11px;
   line-height: 1.35;
-  white-space: normal !important;
-  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 #nodesTable .actions-cell {
-  min-width: 0;
-  white-space: normal;
+  width: 1%;
   vertical-align: middle;
 }
 #nodesTable .row-actions {
@@ -4833,6 +4794,7 @@ body {
 #nodesTable .row-actions > a,
 #nodesTable .row-actions > form {
   display: inline-flex;
+  flex: none;
   width: 28px;
   min-width: 0;
   height: 28px;
@@ -4861,69 +4823,16 @@ body {
   display: none;
 }
 
-@media (max-width: 1399.98px) {
-  #nodesTable th:nth-child(5),
-  #nodesTable td:nth-child(5),
-  #nodesTable th:nth-child(6),
-  #nodesTable td:nth-child(6),
-  #nodesTable th:nth-child(7),
-  #nodesTable td:nth-child(7),
-  #nodesTable th:nth-child(10),
-  #nodesTable td:nth-child(10) {
-    display: none;
-  }
-  #nodesTable th:nth-child(1),
-  #nodesTable td:nth-child(1) {
-    width: 16%;
-  }
-  #nodesTable th:nth-child(2),
-  #nodesTable td:nth-child(2) {
-    width: 10%;
-  }
-  #nodesTable th:nth-child(3),
-  #nodesTable td:nth-child(3) {
-    width: 8%;
-  }
-  #nodesTable th:nth-child(4),
-  #nodesTable td:nth-child(4) {
-    width: 13%;
-  }
-  #nodesTable th:nth-child(8),
-  #nodesTable td:nth-child(8) {
-    width: 10%;
-  }
-  #nodesTable th:nth-child(9),
-  #nodesTable td:nth-child(9) {
-    width: 13%;
-  }
-  #nodesTable th:nth-child(11),
-  #nodesTable td:nth-child(11) {
-    width: 30%;
-  }
-}
-
 @media (max-width: 767.98px) {
-  #nodesTable th:nth-child(2),
-  #nodesTable td:nth-child(2),
-  #nodesTable th:nth-child(3),
-  #nodesTable td:nth-child(3),
-  #nodesTable th:nth-child(4),
-  #nodesTable td:nth-child(4),
-  #nodesTable th:nth-child(9),
-  #nodesTable td:nth-child(9) {
+  #inventoryTable .dt-buttons,
+  #nodesTable .inventory-desktop {
     display: none;
   }
-  #nodesTable th:nth-child(1),
-  #nodesTable td:nth-child(1) {
-    width: 36%;
+  #nodesTable .device-cell {
+    min-width: 0;
   }
-  #nodesTable th:nth-child(8),
-  #nodesTable td:nth-child(8) {
+  #nodesTable .inventory-status {
     width: 20%;
-  }
-  #nodesTable th:nth-child(11),
-  #nodesTable td:nth-child(11) {
-    width: 44%;
   }
   #nodesTable .device-subtitle {
     display: none;
@@ -4943,6 +4852,7 @@ body {
   #nodesTable .row-actions {
     display: grid;
     grid-template-columns: repeat(3, 44px);
+    min-width: max-content;
     gap: 3px;
   }
   #nodesTable .row-actions > a,
@@ -4959,20 +4869,5 @@ body {
 @media (max-width: 399.98px) {
   #nodesTable .row-actions {
     grid-template-columns: repeat(2, 44px);
-  }
-}
-
-@media (max-width: 359.98px) {
-  #nodesTable th:nth-child(1),
-  #nodesTable td:nth-child(1) {
-    width: 34%;
-  }
-  #nodesTable th:nth-child(8),
-  #nodesTable td:nth-child(8) {
-    width: 24%;
-  }
-  #nodesTable th:nth-child(11),
-  #nodesTable td:nth-child(11) {
-    width: 42%;
   }
 }

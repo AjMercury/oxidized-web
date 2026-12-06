@@ -8,6 +8,19 @@ require 'timeout'
 class RouterOS
   class AuditTimeout < Timeout::Error; end
 
+  # Compact exports can omit the default GPS clock setting or emit it as a
+  # section of its own. Preserve every non-default command in that section.
+  DEFAULT_GPS_BLOCK = %r{^/system[ \t]+gps[ \t]*\r?\nset[ \t]+set-system-time=no[ \t]*(?:\r?\n|\z)(?=(?:[ \t]*(?:\#[^\r\n]*)?\r?\n)*(?:/|\z))}
+  DEFAULT_GPS_TERSE = %r{^/system[ \t]+gps[ \t]+set[ \t]+set-system-time=no[ \t]*(?:\r?\n|\z)}
+
+  cmd :all do |output, command|
+    if command == '/export' || command.start_with?('/export ')
+      output.gsub(DEFAULT_GPS_BLOCK, '').gsub(DEFAULT_GPS_TERSE, '')
+    else
+      output
+    end
+  end
+
   AUDIT_TIMEOUT = 10
   AUDIT_COMMAND = <<~'ROUTEROS'.lines.map(&:strip).join(' ').freeze
     :local auditBuffer "AUDIT_BUFFER_NAME";

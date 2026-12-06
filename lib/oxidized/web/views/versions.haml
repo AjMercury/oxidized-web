@@ -103,15 +103,16 @@
 
 :javascript
   $(function() {
-    $('#versionsTable').DataTable({
+    var table = $('#versionsTable').DataTable({
       order: [[0, 'desc']],
       autoWidth: false,
       columnDefs: [{ targets: '_all', className: 'text-start' }],
       stateSave: true,
       searching: true,
+      layout: { topEnd: null },
       lengthChange: true,
       lengthMenu: [10, 25, 50, { label: 'All', value: -1 }],
       stateLoadParams: function(_settings, state) { state.order = [[0, 'desc']]; }
     });
-    $('#historySearch').on('input', function() { $('#versionsTable').DataTable().search(this.value).draw(); });
+    $('#historySearch').val(table.search()).on('input', function() { table.search(this.value).draw(); });
   });

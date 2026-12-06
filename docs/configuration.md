@@ -121,9 +121,16 @@ router stores change events in a different RAM buffer, set `routeros_audit_buffe
 under Oxidized `vars` to that memory action's name. Reading one buffer avoids
 counting copies written to multiple actions. Subsequent polls record additional
 events even if no Git revision is created. The Git author describes who saved
-the snapshot. The audit does not tie individual diff lines to an account. If the buffer rolls over,
-is cleared, or the router reboots between polls, events can be lost before
-collection. Use continuous remote logging when you need to cover those gaps.
+the snapshot. The audit does not tie individual diff lines to an account. If
+the buffer rolls over, is cleared, or the router reboots between polls, events
+can be lost before collection. Use continuous remote logging when you need to
+cover those gaps.
+
+This local model also normalizes the standalone GPS default
+`/system gps` → `set set-system-time=no` before comparing backups. Other GPS
+settings remain in the configuration. Existing Git revisions are retained.
+If the last saved configuration contains the default, the next poll can save
+one revision that removes it.
 
 ## Administrator operations
 

@@ -195,6 +195,22 @@ describe Oxidized::API::WebApp do
       _(last_response.body).must_include('type: \'version-sort\'')
     end
 
+    it 'shows the RouterOS version from a saved export after Core strips its generated header' do
+      @nodes.expects(:list).returns([
+                                      { name: 'branch-router', full_name: 'branch/branch-router', ip: '192.0.2.7', model: 'routeros', group: 'branch', vars: {} }
+                                    ])
+      @nodes.stubs(:version).with('branch-router', 'branch').returns([{ oid: 'normalized-routeros', time: Time.at(1) }])
+      @nodes.expects(:get_version).with('branch-router', 'branch', 'normalized-routeros').once.returns(
+        "#                version: 7.24.5 (stable)\r\n#       factory-software: 6.47\r\n# installed-version: 7.23\r\n# software id = ABCD-1234\r\n/ip service\r\n"
+      )
+
+      get '/nodes'
+
+      _(last_response).must_be :ok?
+      _(last_response.body).must_match(%r{class="[^"]*inventory-software[^"]*"[^>]*>RouterOS 7\.24\.5</td>})
+      _(last_response.body).must_match(%r{class="device-mobile-summary">[^<]*RouterOS 7\.24\.5</span>})
+    end
+
     it 'lists the five devices with the newest modification timestamps' do
       nodes = (1..6).map do |number|
         timestamp = Time.at(number)
@@ -265,6 +281,8 @@ describe Oxidized::API::WebApp do
       webapp = Oxidized::API::WebApp.new
       helpers = webapp.helpers
       _(helpers.send(:parse_software_version, 'routeros', "# 2026-10-24 11:54:57 by RouterOS 7.24.5\r\n/system identity\r\nset name=edge")).must_equal 'RouterOS 7.24.5'
+      _(helpers.send(:parse_software_version, 'routeros', "# factory-software: 6.47\r\n# current-version: 6.49.17\r\n# latest-version: 7.24.5\r\n")).must_equal 'RouterOS 6.49.17'
+      _(helpers.send(:parse_software_version, 'routeros', "# installed-version: 7.16.2\n")).must_equal 'RouterOS 7.16.2'
       _(helpers.send(:parse_software_version, 'ios', "version 17.9\nhostname edge")).must_equal 'IOS 17.9'
       _(helpers.send(:parse_software_version, 'nxos', "hostname edge\ninterface Ethernet1/1")).must_equal 'Unknown'
       _(helpers.send(:parse_software_version, 'junos', "## Last commit: 2026-10-01\nJunos: 22.4R3\n")).must_equal 'Junos 22.4R3'

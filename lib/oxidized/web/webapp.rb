@@ -1156,7 +1156,10 @@ module Oxidized
         text = config.to_s
         case model.to_s.downcase
         when /routeros|mikrotik/
-          match = text.match(/^\s*#\s*[^\r\n]*?\bRouterOS\s+(\d+\.\d+(?:\.\d+)?(?:[a-zA-Z0-9.-]*))\b/i)
+          version = '(\d+\.\d+(?:\.\d+)?[a-zA-Z0-9.-]*)'
+          match = text.match(/^[ \t]*#[ \t]*version:[ \t]*#{version}\b/i) ||
+                  text.match(/^[ \t]*#[ \t]*(?:installed|current)-version:[ \t]*#{version}\b/i) ||
+                  text.match(/^[ \t]*#[ \t]*[^\r\n]*?\bRouterOS[ \t]+#{version}\b/i)
           "RouterOS #{match[1]}" if match
         when /ios\b|iosxe|ios_xe/
           match = text.match(/^\s*version\s+(\d+(?:\.\d+)+(?:[A-Za-z0-9.-]*))\s*$/i)

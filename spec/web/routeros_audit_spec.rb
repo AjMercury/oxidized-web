@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require 'oxidized/web/routeros_audit_model'
+require 'oxidized/output/git'
 
 describe Oxidized::API::RouterOSAudit do
   include Rack::Test::Methods
@@ -84,6 +85,32 @@ describe Oxidized::API::RouterOSAudit do
     _(configuration).must_include(export)
     _(configuration).wont_include('reza')
     _(@audit.history(@device)[:events].first['actor']).must_equal 'reza'
+  end
+
+  it 'does not save Git revisions for the optional default GPS block but saves real GPS changes' do
+    Oxidized::API::RouterOSAudit.stubs(:new).returns(@audit)
+    service = "/ip service\nset ssh disabled=no\n"
+    exports = [
+      service,
+      "/system gps\r\nset set-system-time=no\r\n#{service}",
+      "/system gps set set-system-time=no\n#{service}",
+      "/system gps\nset set-system-time=yes\n#{service}",
+      "/system gps\nset set-system-time=no\nset enabled=yes port=usb1\n#{service}"
+    ]
+    configs = exports.map do |export|
+      model = routeros_backup_model(export)
+      model.input.stubs(:cmd).with(regexp_matches(%r{/log print as-value})).returns(snapshot('1h'))
+      model.get
+    end
+
+    repo = File.join(@directory, 'configs.git')
+    git_config = stub(repo: repo, user: 'Test backup', email: 'test@example.invalid')
+    Oxidized.stubs(:config).returns(stub(output: stub(git: git_config)))
+    git = Oxidized::Output::Git.new
+
+    _(configs.map { |config| git.store('router1', config, msg: 'Backup') }).must_equal [true, false, false, true, true]
+    _(configs[3].to_cfg).must_include("/system gps\nset set-system-time=yes\n")
+    _(configs.last.to_cfg).must_include("/system gps\nset set-system-time=no\nset enabled=yes port=usb1\n")
   end
 
   it 'returns the collected configuration when the optional audit read times out' do
