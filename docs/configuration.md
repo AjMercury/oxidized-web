@@ -89,6 +89,42 @@ extensions:
      - password
 ```
 
+## MikroTik change audit
+
+To collect RouterOS change events using the same connection as the configuration
+backup, add the following line to `$OXIDIZED_HOME/model/routeros.rb` (default
+`~/.config/oxidized/model/routeros.rb`, under the service account). Create the
+`model` directory if needed. If you already have a local override that extends
+the bundled RouterOS model, add the line after that model is loaded.
+
+```ruby
+require 'oxidized/web/routeros_audit_model'
+```
+
+Start Oxidized with the updated Web gem and the local model in place. Keep the
+device model set to `routeros` and use SSH exec (the model's default, with
+`ssh_no_exec` off). The account must
+be able to read `/log` as well as export the configuration. Validate on one
+router by making a change with a different RouterOS account, running a backup,
+and opening the device's **Configuration history → RouterOS change log**.
+
+On each poll, the extension saves the available change events in
+`web-routeros-audit.sqlite3` in the Oxidized configuration directory. The page
+shows the action, the user or automation named by RouterOS, the router's reported
+time and when Oxidized read it. Raw command arguments can contain secrets and
+are omitted from the audit database. Core input debug logs can still contain
+the original output. Keep debug logging off on production devices unless needed
+for troubleshooting.
+
+The first poll includes events still in the router's `memory` buffer. If the
+router stores change events in a different RAM buffer, set `routeros_audit_buffer`
+under Oxidized `vars` to that memory action's name. Reading one buffer avoids
+counting copies written to multiple actions. Subsequent polls record additional
+events even if no Git revision is created. The Git author describes who saved
+the snapshot. The audit does not tie individual diff lines to an account. If the buffer rolls over,
+is cleared, or the router reboots between polls, events can be lost before
+collection. Use continuous remote logging when you need to cover those gaps.
+
 ## Administrator operations
 
 Inventory writes, source reload, and manual backup use HTTP Basic

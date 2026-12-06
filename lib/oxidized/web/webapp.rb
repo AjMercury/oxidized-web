@@ -9,6 +9,7 @@ require 'securerandom'
 require 'uri'
 require 'time'
 require 'oxidized/web/device_inventory'
+require 'oxidized/web/routeros_audit'
 require 'oxidized/web/user_store'
 module Oxidized
   module API
@@ -648,6 +649,7 @@ module Oxidized
           @node = node_full
           @data = nodes.version @node, nil
         end
+        load_routeros_audit([@group, @node].compact.join('/')) unless %w[json text].include?(params[:format])
         out :versions
       end
 
@@ -742,6 +744,16 @@ module Oxidized
       HTML_ESCAPE_ONCE_REGEX = /['"><]|&(?!(?:[a-zA-Z]+|#(?:\d+|[xX][0-9a-fA-F]+));)/
 
       private
+
+      def load_routeros_audit(device)
+        @routeros_audit = RouterOSAudit.new.history(device, before: params[:audit_before])
+        return unless @routeros_audit
+
+        @routeros_audit_query = { node_full: device }
+      rescue SQLite3::Exception, SystemCallError => e
+        logger.warn("Unable to read RouterOS change log (#{e.class})")
+        @routeros_audit_unavailable = true
+      end
 
       def out(template = :text)
         if @json || (params[:format] == 'json')

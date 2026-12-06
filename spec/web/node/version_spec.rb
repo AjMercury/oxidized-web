@@ -83,7 +83,7 @@ describe Oxidized::API::WebApp do
       get '/node/version?node_full=sw5'
 
       _(last_response.ok?).must_equal true
-      _(last_response.body).must_include('<th>Author</th>')
+      _(last_response.body).must_include('<th>Git author</th>')
       _(last_response.body).must_include('Device &lt;Operator&gt;')
       _(last_response.body).must_include('title="operator@example.net&quot; onclick=&quot;alert(1)"')
       _(last_response.body).must_include('>Legacy Operator</td>')

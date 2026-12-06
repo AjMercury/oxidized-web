@@ -12,6 +12,8 @@
       - if @group
         %span.text-muted in #{@group}
   .page-heading-actions
+    - if @routeros_audit
+      %a.btn.btn-outline-secondary{href: '#routeros-change-log'} RouterOS change log
     %a.btn.btn-outline-secondary{href: url_for('/nodes')}
       %i.bi.bi-arrow-left{:'aria-hidden' => 'true'}
       Device inventory
@@ -37,7 +39,7 @@
           %th Version
           %th Saved at
           %th Age
-          %th Author
+          %th Git author
           %th Actions
       %tbody
         - nb = @data.count + 1
@@ -62,6 +64,42 @@
               - if version_num > 1
                 %a.action-link{title: 'Compare with previous version', :'aria-label' => "Compare version #{version_num} for #{@node} with the previous version", href: url_for("/node/version/diffs?#{query}")}
                   %i.bi.bi-file-earmark-diff{:'aria-hidden' => 'true'}
+
+- if @routeros_audit
+  %section.table-card.history-card.mt-4#routeros-change-log{:'aria-labelledby' => 'routeros-change-log-heading'}
+    .table-toolbar
+      %h2.h5.mb-0#routeros-change-log-heading RouterOS change log
+      %span.toolbar-label
+        Last read
+        %time.time{epoch: @routeros_audit[:collected_at]}= Time.at(@routeros_audit[:collected_at]).utc
+    - if @routeros_audit[:events].empty?
+      %p.p-3.mb-0 No configuration change events recorded on this page.
+    - else
+      .table-responsive
+        %table.table.table-hover.align-middle.mb-0
+          %thead
+            %tr
+              %th{scope: 'col'} Router time
+              %th{scope: 'col'} Changed by
+              %th{scope: 'col'} Action
+              %th{scope: 'col'} Collected at
+          %tbody
+            - @routeros_audit[:events].each do |event|
+              %tr
+                %td= event['router_time']
+                %td= event['actor']
+                %td= event['action']
+                %td.time{epoch: event['collected_at']}= Time.at(event['collected_at']).utc
+    - if params[:audit_before] || @routeros_audit[:next_before]
+      .table-toolbar
+        - if params[:audit_before]
+          - latest = Rack::Utils.build_query(@routeros_audit_query)
+          %a.btn.btn-outline-secondary{href: url_for("/node/version?#{latest}#routeros-change-log")} Latest events
+        - if @routeros_audit[:next_before]
+          - older = Rack::Utils.build_query(@routeros_audit_query.merge(audit_before: @routeros_audit[:next_before]))
+          %a.btn.btn-outline-secondary{href: url_for("/node/version?#{older}#routeros-change-log")} Older events
+- elsif @routeros_audit_unavailable
+  %p.text-muted.mt-4 RouterOS change log is temporarily unavailable.
 
 :javascript
   $(function() {
